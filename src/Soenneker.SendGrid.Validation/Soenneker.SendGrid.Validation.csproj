@@ -47,7 +47,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.HttpClient" Version="11.0.4229" />
-        <PackageReference Include="Soenneker.SendGrid.Client.Validation" Version="11.0.2436" />
+        <PackageReference Include="Soenneker.Extensions.HttpClient" Version="11.0.4230" />
+        <PackageReference Include="Soenneker.SendGrid.Client.Validation" Version="11.0.2438" />
     </ItemGroup>
 </Project>
