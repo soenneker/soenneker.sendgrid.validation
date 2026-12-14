@@ -35,13 +35,13 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
     {
         if (!_enabled)
         {
-            if (_log)
+            if (_log && _logger.IsEnabled(LogLevel.Debug))
                 _logger.LogDebug("==SendGridValidation: Disabled via config, passing email ({email})", email);
 
             return null;
         }
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("==SendGridValidation: Validating email ({email}) for source ({source})...", email, source);
 
         try
@@ -61,7 +61,7 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
                 return null;
             }
 
-            if (_log)
+            if (_log && _logger.IsEnabled(LogLevel.Debug))
                 _logger.LogDebug("==SendGridValidation: Result for email ({email}): {verdict}", email, result.Result.Verdict);
 
             return result;
@@ -85,7 +85,7 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
     {
         if (!_enabled)
         {
-            if (_log)
+            if (_log && _logger.IsEnabled(LogLevel.Debug))
                 _logger.LogDebug("==SendGridValidation: Disabled via config, passing email ({email})", email);
 
             return true;
