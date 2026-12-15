@@ -51,7 +51,9 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
             var request = new SendGridValidationRequest { Email = email, Source = source };
 
             EmailValidationResult? result = await client
-                .SendToTypeWithRetry<EmailValidationResult>(HttpMethod.Post, "v3/validations/email", request, 2, _logger, null, _log, cancellationToken).NoSync();
+                .SendToTypeWithRetry(HttpMethod.Post, "v3/validations/email", request,
+                    SendGridValidationJsonContext.Default.SendGridValidationRequest, SendGridValidationJsonContext.Default.EmailValidationResult,
+                    2, _logger, null, _log, cancellationToken).NoSync();
 
             if (result?.Result == null)
             {
