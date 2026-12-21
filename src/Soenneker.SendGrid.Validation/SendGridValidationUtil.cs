@@ -17,6 +17,22 @@ namespace Soenneker.SendGrid.Validation;
 /// <inheritdoc cref="ISendGridValidationUtil" />
 public sealed class SendGridValidationUtil : ISendGridValidationUtil
 {
+
+
+
+    private static readonly Action<ILogger, string?, Exception?> _logDisabled =
+        LoggerMessage.Define<string?>(LogLevel.Debug, default, "==SendGridValidation: Disabled via config, passing email ({email})", new LogDefineOptions { SkipEnabledCheck = true });
+    private static readonly Action<ILogger, string?, string?, Exception?> _logValidating =
+        LoggerMessage.Define<string?, string?>(LogLevel.Debug, default, "==SendGridValidation: Validating email ({email}) for source ({source})...", new LogDefineOptions { SkipEnabledCheck = true });
+    private static readonly Action<ILogger, string?, Exception?> _logNullResult =
+        LoggerMessage.Define<string?>(LogLevel.Error, default, "==SendGridValidation: Response was null for ({email}), passing");
+    private static readonly Action<ILogger, string?, string?, Exception?> _logVerdict =
+        LoggerMessage.Define<string?, string?>(LogLevel.Debug, default, "==SendGridValidation: Result for email ({email}): {verdict}", new LogDefineOptions { SkipEnabledCheck = true });
+    private static readonly Action<ILogger, string?, string?, Exception?> _logError =
+        LoggerMessage.Define<string?, string?>(LogLevel.Error, default, "==SendGridValidation: Error validating email {email} from {source}");
+    private static readonly Action<ILogger, string?, Exception?> _logFallback =
+        LoggerMessage.Define<string?>(LogLevel.Warning, default, "==SendGridValidation: Falls out of catch ({email})");
+
     private readonly ILogger<SendGridValidationUtil> _logger;
     private readonly ISendGridValidationClientUtil _sendGridValidationClientUtil;
     private readonly bool _log;
@@ -36,13 +52,13 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
         if (!_enabled)
         {
             if (_log && _logger.IsEnabled(LogLevel.Debug))
-                _logger.LogDebug("==SendGridValidation: Disabled via config, passing email ({email})", email);
+                _logDisabled(_logger, email, null);
 
             return null;
         }
 
         if (_log && _logger.IsEnabled(LogLevel.Debug))
-            _logger.LogDebug("==SendGridValidation: Validating email ({email}) for source ({source})...", email, source);
+            _logValidating(_logger, email, source, null);
 
         try
         {
@@ -58,13 +74,13 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
             if (result?.Result == null)
             {
                 if (_log)
-                    _logger.LogError("==SendGridValidation: Response was null for ({email}), passing", email);
+                    _logNullResult(_logger, email, null);
 
                 return null;
             }
 
             if (_log && _logger.IsEnabled(LogLevel.Debug))
-                _logger.LogDebug("==SendGridValidation: Result for email ({email}): {verdict}", email, result.Result.Verdict);
+                _logVerdict(_logger, email, result.Result.Verdict, null);
 
             return result;
         }
@@ -74,11 +90,11 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "==SendGridValidation: Error validating email {email} from {source}", email, source);
+            _logError(_logger, email, source, e);
         }
 
         if (_log)
-            _logger.LogWarning("==SendGridValidation: Falls out of catch ({email})", email);
+            _logFallback(_logger, email, null);
 
         return null;
     }
@@ -88,7 +104,7 @@ public sealed class SendGridValidationUtil : ISendGridValidationUtil
         if (!_enabled)
         {
             if (_log && _logger.IsEnabled(LogLevel.Debug))
-                _logger.LogDebug("==SendGridValidation: Disabled via config, passing email ({email})", email);
+                _logDisabled(_logger, email, null);
 
             return true;
         }
